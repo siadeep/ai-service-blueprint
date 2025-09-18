@@ -160,33 +160,66 @@ if hasattr(st.session_state, 'current_analysis'):
         with st.expander(f"Option {i} Details", expanded=is_best):
             st.write(option_data['content'])
         
-        # Show metrics for best option
-        if is_best:
+        # Show dynamic metrics for best option
+        if is_best and hasattr(st.session_state, 'expected_metrics'):
             st.markdown('<div class="metrics-container">', unsafe_allow_html=True)
             st.markdown("**Expected Impact:**")
             met_col1, met_col2, met_col3 = st.columns(3)
+            
+            metrics = st.session_state.expected_metrics
             with met_col1:
-                st.metric("Time Reduction", "50%", "+20% vs target")
+                st.metric(
+                    metrics.get('time_metric', {}).get('label', 'Time Reduction'),
+                    metrics.get('time_metric', {}).get('value', 'N/A'),
+                    metrics.get('time_metric', {}).get('delta', '')
+                )
             with met_col2:
-                st.metric("Quality Improvement", "40%", "+10% vs target")
+                st.metric(
+                    metrics.get('quality_metric', {}).get('label', 'Quality Improvement'),
+                    metrics.get('quality_metric', {}).get('value', 'N/A'),
+                    metrics.get('quality_metric', {}).get('delta', '')
+                )
             with met_col3:
-                st.metric("Satisfaction Boost", "35%", "+15% improvement")
+                st.metric(
+                    metrics.get('satisfaction_metric', {}).get('label', 'Satisfaction Boost'),
+                    metrics.get('satisfaction_metric', {}).get('value', 'N/A'),
+                    metrics.get('satisfaction_metric', {}).get('delta', '')
+                )
             st.markdown('</div>', unsafe_allow_html=True)
         
         st.markdown('</div>', unsafe_allow_html=True)
     
-    # Summary section
-    st.markdown('<div class="metrics-container">', unsafe_allow_html=True)
-    st.write("**Overall Transformation Impact**")
-    
-    final_col1, final_col2, final_col3, final_col4 = st.columns(4)
-    with final_col1:
-        st.metric("Processing Time", "3-5 days", "from 7-10 days")
-    with final_col2:
-        st.metric("Digital Adoption", "85%", "from 40%")
-    with final_col3:
-        st.metric("First-time Success", "92%", "from 65%")
-    with final_col4:
-        st.metric("Waiting Time", "15 mins", "from 3.5 hours")
-    
-    st.markdown('</div>', unsafe_allow_html=True)
+    # Summary section with dynamic overall metrics
+    if hasattr(st.session_state, 'overall_metrics'):
+        st.markdown('<div class="metrics-container">', unsafe_allow_html=True)
+        st.write("**Overall Transformation Impact**")
+        
+        final_col1, final_col2, final_col3, final_col4 = st.columns(4)
+        overall = st.session_state.overall_metrics
+        
+        with final_col1:
+            st.metric(
+                overall.get('processing_time', {}).get('label', 'Processing Time'),
+                overall.get('processing_time', {}).get('value', 'N/A'),
+                overall.get('processing_time', {}).get('delta', '')
+            )
+        with final_col2:
+            st.metric(
+                overall.get('digital_adoption', {}).get('label', 'Digital Adoption'),
+                overall.get('digital_adoption', {}).get('value', 'N/A'),
+                overall.get('digital_adoption', {}).get('delta', '')
+            )
+        with final_col3:
+            st.metric(
+                overall.get('success_rate', {}).get('label', 'First-time Success'),
+                overall.get('success_rate', {}).get('value', 'N/A'),
+                overall.get('success_rate', {}).get('delta', '')
+            )
+        with final_col4:
+            st.metric(
+                overall.get('waiting_time', {}).get('label', 'Waiting Time'),
+                overall.get('waiting_time', {}).get('value', 'N/A'),
+                overall.get('waiting_time', {}).get('delta', '')
+            )
+        
+        st.markdown('</div>', unsafe_allow_html=True)
